@@ -24,20 +24,20 @@ Status definitions: **Complete** means user-confirmed implementation; **In progr
 | AD DS promotion | Complete | Domain ad.mothibedi.test; NetBIOS MOTHIBEDI |
 | DC address | Complete | 192.168.122.10 |
 | Existing department OUs | Complete | IT, Finance, HR and Admin under Departments |
-| Management OU | Pending | Not present in supplied audit; add only after confirming target design |
+| Management OU | Complete | Created under Departments; deletion protection enabled and verified |
 | Employee accounts | Complete for four existing departments | Eight enabled users; two each in IT, Finance, HR and Admin |
-| Management employee accounts | Pending | None listed in supplied audit |
+| Management employee accounts | Complete | Daniel Mokoena (mgmt.daniel) and Nomsa Radebe (mgmt.nomsa), both enabled and placed in Management OU |
 | Department security groups | Complete for four existing departments | GG_IT_Users, GG_Finance_Users, GG_HR_Users, GG_Admin_Users; all global security groups |
-| Management security group | Pending | No GG_Management_Users listed |
-| Suspicious blank/whitespace OU | To verify | Audit shows an anomalous OU row; inspect exact DN and contents before any cleanup |
+| Management security group | Complete | GG_Management_Users created as Global Security; both Management users added and verified |
+| Suspicious blank/whitespace OU | Complete | Confirmed one-space OU by GUID; empty; deletion protection disabled, OU deleted, and subsequent inventory confirmed removal |
 | Workstations OU | Exists | Under Mothibedi Technologies |
 | MT-WS01 placement | To verify / design decision | Audit lists it in default CN=Computers container |
 | DNS | In progress | Role installed; collect DNS zone, SRV lookup and dcdiag evidence |
 | Windows 11 workstation | Complete | MT-WS01 installed, renamed and domain-joined per user confirmation |
 | Custom GPOs | Pending | Audit lists only Default Domain Policy and Default Domain Controllers Policy |
 | Department shares | Complete as share objects | IT, Finance, HR and Admin shares exist under C:\CompanyData |
-| Management share | Pending | Not listed in supplied audit |
-| Share and NTFS permissions | To verify | Audit contains share names/paths, not ACLs or effective-access tests |
+| Management share | Complete | C:\\CompanyData\\Management shared as \\`Management\\`; UNC path \\`\\\\MT-DC01\\Management\\` |
+| Management share and NTFS permissions | Complete for Management only | SMB: Domain Admins Full, GG_Management_Users Change. NTFS: SYSTEM, Administrators and Domain Admins Full; Management group Modify; no inherited entries. Daniel allowed to create; Finance user Kabelo denied. Other departmental shares still require audit. |
 | PowerShell automation | Pending | Plan after directory structure and permissions are validated |
 | Backup and recovery | Pending | Not yet evidenced |
 | Scenario reports | In progress | Audit report committed; operational scenarios still to be performed |
@@ -60,3 +60,12 @@ Status definitions: **Complete** means user-confirmed implementation; **In progr
 7. Capture DNS health tests and complete scenario-based validation.
 
 The audit report is a snapshot of supplied output. It does not establish that share permissions, NTFS ACLs, GPO links or DNS health tests are correct.
+
+
+## Follow-up evidence — 2026-11-30
+
+The whitespace-only OU was investigated by GUID, confirmed empty, deleted after disabling accidental-deletion protection, and verified absent from the subsequent OU inventory.
+
+The Management department is now implemented: protected OU, two enabled employee accounts, global security group and verified membership. The `Management` SMB share exists at `C:\CompanyData\Management` (`\\MT-DC01\Management`). SMB and explicit NTFS permissions were configured and inspected. Effective-access testing confirmed `mgmt.daniel` could create a file while `fin.kabelo` could not.
+
+These results apply to the Management share and the two tested identities only. The other four departmental shares still require permission review and testing.
