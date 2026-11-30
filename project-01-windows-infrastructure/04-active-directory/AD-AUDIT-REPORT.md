@@ -222,3 +222,75 @@ The supplied audit demonstrates a working AD domain structure with four populate
 The next logical improvement is to complete the Management department consistently across the directory and file services, but only after inspecting the anomalous OU and confirming the design. Before claiming secure departmental file access, collect and test both share-level and NTFS permissions. Custom GPO implementation and DNS health evidence also remain outstanding.
 
 This report describes only what was present in the supplied audit output. It does not claim that the recommended changes have already been performed.
+
+
+## 13. Follow-up remediation and access-validation evidence — 2026-11-30
+
+This section records changes and tests completed after the original 2026-11-21 inventory snapshot. It does not alter the historical findings above.
+
+### 13.1 Whitespace OU investigation and cleanup
+
+The anomalous domain-root OU was confirmed as a real OU with a one-space name.
+
+| Attribute | Verified value |
+|---|---|
+| Name | One space |
+| Distinguished name | `OU= ,DC=ad,DC=mothibedi,DC=test` |
+| Object GUID | `901e616e-0eda-4301-8dd0-68b8701a7f40` |
+| Created | 2026-11-15 11:21:03 (server-reported local time) |
+| Accidental-deletion protection | Enabled initially |
+| Child objects | None |
+
+The OU was retrieved by ObjectGUID after a direct DN lookup failed. Its descendant query returned only the OU itself, confirming no child objects. Deletion protection was explicitly disabled, the OU was deleted, and a subsequent OU inventory no longer contained its GUID. The other inventoried OUs remained present.
+
+### 13.2 Management department implementation
+
+The following objects were created and verified:
+
+| Component | Implemented configuration |
+|---|---|
+| Department OU | `OU=Management,OU=Departments,OU=Mothibedi Technologies,DC=ad,DC=mothibedi,DC=test` |
+| OU deletion protection | Enabled |
+| Global security group | `GG_Management_Users` |
+| Group scope/category | Global / Security |
+| Employee 1 | Daniel Mokoena — `mgmt.daniel` — enabled |
+| Employee 2 | Nomsa Radebe — `mgmt.nomsa` — enabled |
+| Group membership | Both Management users added to `GG_Management_Users` |
+
+### 13.3 Management file share and permissions
+
+| Setting | Verified configuration |
+|---|---|
+| Local folder | `C:\CompanyData\Management` |
+| SMB share | `Management` |
+| UNC path | `\\MT-DC01\Management` |
+| SMB Domain Admins permission | Full |
+| SMB `GG_Management_Users` permission | Change |
+| NTFS SYSTEM | Full Control |
+| NTFS BUILTIN\Administrators | Full Control |
+| NTFS MOTHIBEDI\Domain Admins | Full Control |
+| NTFS MOTHIBEDI\GG_Management_Users | Modify |
+| Inherited NTFS entries | Removed from Management folder |
+
+The parent `C:\CompanyData` ACL was inspected and left unchanged. The Management folder was configured with explicit NTFS entries; the broad inherited `BUILTIN\Users` entries were removed from this folder only.
+
+### 13.4 Effective-access tests
+
+Tests were performed from the domain-joined workstation:
+
+| Test identity | Action | Observed result |
+|---|---|---|
+| `MOTHIBEDI\mgmt.daniel` | Create a file in `\\MT-DC01\Management` | Successful |
+| `MOTHIBEDI\fin.kabelo` | Attempt to create a file in `\\MT-DC01\Management` | Denied / unable to create |
+
+The Finance user's identity and group membership were inspected. The user was confirmed as a member of `GG_Finance_Users`, not `GG_Management_Users`. SMB share permissions and the Management NTFS ACL were separately rechecked on MT-DC01.
+
+**Validation conclusion:** The Management write-access test passed for the intended Management user and was denied for the tested Finance user. This is evidence for the tested accounts and share path; it is not a full audit of every departmental share or every possible access path.
+
+### 13.5 Remaining Project 01 work
+
+- Audit share and NTFS permissions on IT, Finance, HR and Admin shares.
+- Decide whether to move MT-WS01 from the default Computers container into the Workstations OU.
+- Implement and test custom GPOs.
+- Capture DNS health evidence.
+- Complete PowerShell automation, backup/recovery and additional service-desk/security scenarios.
