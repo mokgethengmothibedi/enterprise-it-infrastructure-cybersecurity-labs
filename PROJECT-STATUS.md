@@ -1,6 +1,6 @@
 # Project Status and Evidence Register
 
-**Last updated:** 2026-11-21  
+**Last updated:** 2026-11-30  
 **Latest evidence:** [Active Directory PowerShell Audit Report](project-01-windows-infrastructure/04-active-directory/AD-AUDIT-REPORT.md)
 
 Status definitions: **Complete** means user-confirmed implementation; **In progress** means partially implemented or awaiting validation; **Pending** means not yet implemented; **To verify** means inspect the live state before making changes.
@@ -36,7 +36,7 @@ Status definitions: **Complete** means user-confirmed implementation; **In progr
 | Windows 11 workstation | Complete | MT-WS01 installed, renamed and domain-joined per user confirmation |
 | Custom GPOs | Pending | Audit lists only Default Domain Policy and Default Domain Controllers Policy |
 | Department shares | Complete as share objects | IT, Finance, HR and Admin shares exist under C:\CompanyData |
-| Management share | Complete | C:\\CompanyData\\Management shared as \\`Management\\`; UNC path \\`\\\\MT-DC01\\Management\\` |
+| Management share | Complete | `C:\CompanyData\Management` shared as `Management`; UNC path `\\MT-DC01\Management` |
 | Management share and NTFS permissions | Complete for Management only | SMB: Domain Admins Full, GG_Management_Users Change. NTFS: SYSTEM, Administrators and Domain Admins Full; Management group Modify; no inherited entries. Daniel allowed to create; Finance user Kabelo denied. Other departmental shares still require audit. |
 | PowerShell automation | Pending | Plan after directory structure and permissions are validated |
 | Backup and recovery | Pending | Not yet evidenced |
@@ -51,13 +51,11 @@ Status definitions: **Complete** means user-confirmed implementation; **In progr
 
 ## Next actions for Project 01
 
-1. Inspect the blank/whitespace-looking OU and its children. Do not delete or rename it until understood.
-2. Confirm and implement the Management OU, employee accounts and global security group.
-3. Decide whether MT-WS01 should be moved from the default Computers container into the existing Workstations OU.
-4. Audit share permissions and NTFS ACLs for the four existing departmental shares.
-5. Implement Management file share and access rules after agreeing the access model.
-6. Design custom GPOs and verify their application on MT-WS01.
-7. Capture DNS health tests and complete scenario-based validation.
+1. Audit share permissions and NTFS ACLs for IT, Finance, HR and Admin; test effective access with representative accounts.
+2. Decide whether MT-WS01 should be moved from the default Computers container into the Workstations OU.
+3. Design custom GPOs and verify their application on MT-WS01.
+4. Capture DNS health tests and complete scenario-based validation.
+5. Implement PowerShell automation, backup/recovery and additional service-desk/security scenarios.
 
 The audit report is a snapshot of supplied output. It does not establish that share permissions, NTFS ACLs, GPO links or DNS health tests are correct.
 
